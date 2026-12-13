@@ -22,6 +22,8 @@
     <meta name="twitter:image" content="https://www.methodimagination.com/images/share-cover.jpg">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="hero.css">
+    <script src="hero.js" defer></script>
 </head>
 <body>
     <!-- 导航 -->
@@ -42,11 +44,13 @@
     </nav>
 
     <!-- 1. Hero 首屏 -->
-    <section id="hero" class="hero section--dark">
+    <section id="hero" class="hero section--dark portrait">
         <div class="hero-bg">
             <img src="images/optimized/profile-hero.jpg" alt="陈天翔" fetchpriority="high" decoding="async">
+            <video loop playsinline preload="auto" aria-label="判断力优于创造力，建立清晰的信息秩序，用诚实消解用户防御，降低信息的解释成本，情理之中，意料之外"></video>
         </div>
         <div class="hero-overlay-dark"></div>
+        <div class="film-shade"></div>
         <div class="container hero-inner">
             <div class="hero-content-wrapper">
                 <h1 class="hero-h1">用品牌判断<br>与AI设计工作流，<br>重建企业的视觉增长系统</h1>
@@ -58,6 +62,12 @@
                 <p class="hero-tagline">让商业美而简单</p>
             </div>
         </div>
+        <aside class="hero-switch" hidden aria-label="首屏轮播">
+            <button class="slide" id="film">品牌观点</button>
+            <button class="slide" id="photo">陈天翔</button>
+            <button id="pause">暂停</button>
+            <button id="sound">关声音</button>
+        </aside>
     </section>
 
     <!-- 2. 信任背书条 -->
