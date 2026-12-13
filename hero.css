@@ -5,7 +5,7 @@
     height: 100%;
     object-fit: cover;
     object-position: 78% 42%;
-    background: url(images/hero/cover.webp) 78% 42%/cover no-repeat
+    background: url(images/hero/cover.webp?v=11) 78% 42%/cover no-repeat
 }
 
 
@@ -20,7 +20,7 @@
 
     .hero-bg video {
         object-position: 50% 66%;
-        background-image: url(images/hero/m-cover.webp);
+        background-image: url(images/hero/m-cover.webp?v=11);
         background-position: 50% 66%
     }
 
@@ -39,6 +39,12 @@
     .hero-bg video {
         object-position: 52% 42%;
         background-position: 52% 42%
+    }
+}
+
+@media(min-width:969px) and (min-aspect-ratio:6/5) and (max-width:1399px) {
+    #hero:not(.portrait) .hero-lead {
+        max-width: min(550px, calc(53vw - 60px))
     }
 }
 

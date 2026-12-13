@@ -17,7 +17,7 @@
         const height = Math.max(h, w <= 560 ? 909 : 1040);
         const scale = Math.max(w / 900, height / 1920);
         const textBottom = 1610 * scale - .66 * (1920 * scale - height);
-        const textRight = 650 * scale - .5 * (900 * scale - w);
+        const textRight = 774 * scale - .5 * (900 * scale - w);
         return w < 360 || textBottom + 16 > h || textRight + 12 > w;
     }
 
@@ -66,8 +66,9 @@
             return
         }
         const prefix = 'images/hero/' + (vertical ? 'm-' : '');
-        video.poster = prefix + 'cover.webp';
-        if (video.getAttribute('src') !== prefix + 'flow.mp4') video.src = prefix + 'flow.mp4';
+        video.poster = prefix + 'cover.webp?v=11';
+        const source = prefix + 'flow.mp4?v=11';
+        if (video.getAttribute('src') !== source) video.src = source;
         play();
     }
 
