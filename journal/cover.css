@@ -20,8 +20,12 @@ body.editorial{--gap:3.45vw;--base:#f8f6f0;--ink:#171612;--red:#c32816}
 .deckbottom .link span{font:1.4em/1 Arial;color:var(--red)}
 .editorial .deckbottom .link:hover{color:var(--red);opacity:1}
 .editorial .story .cover{aspect-ratio:16/9;touch-action:pan-y pinch-zoom}
-.editorial .story .cover img{transform:none;transition:opacity .38s}
-.editorial .story .cover img:first-child{object-position:50% 50%}
+.deckbottom>em{display:none}
+.cover-shot{position:absolute;inset:0;overflow:hidden;opacity:0}
+.cover-shot.show{opacity:1}
+.editorial .story .cover img{opacity:1;transform:none}
+/* Keep the workbench panel of the original triptych inside the turning page. */
+.editorial .story .workbench img{width:158%;max-width:none;object-position:left 84%}
 .editorial figcaption{font-size:clamp(12px,.93vw,18px);padding-top:.42vw;align-items:center}
 #figtext{display:flex;align-items:baseline;font-variant-numeric:tabular-nums;letter-spacing:.035em;white-space:nowrap}
 #figtext b{font-weight:500;color:var(--red)}
@@ -46,10 +50,10 @@ body.editorial{--gap:3.45vw;--base:#f8f6f0;--ink:#171612;--red:#c32816}
  .editorial .serial span{display:none}
  .editorial h1{font-size:7.65vw;line-height:1.23;margin:0}
  .editorial .story .cover{aspect-ratio:1.49}
- .editorial .story .cover img:first-child{width:100%;height:100%;top:0;left:0;object-position:right center}
- .editorial .story .cover img:nth-child(2){object-position:48% 50%}
+ .editorial .story .sketch img{object-position:76% center}
+ .editorial .story .space img{object-position:20% center}
  .editorial .deckbottom{display:flex;align-items:center;justify-content:space-between}
- .editorial .deckbottom:before{content:'Red Honesty 2.0';font:italic 5vw 'Times New Roman',serif;color:var(--red)}
+ .editorial .deckbottom>em{display:block;font:italic 5vw 'Times New Roman',serif;color:var(--red)}
  .editorial .deckbottom .link{padding:0 0 5px;gap:6vw;font-size:14px}
  .editorial .arrows button{width:34px;height:40px;font-size:24px}
  .editorial figcaption{font-size:12px;padding-top:3px}
@@ -61,12 +65,14 @@ body.editorial{--gap:3.45vw;--base:#f8f6f0;--ink:#171612;--red:#c32816}
  .editorial .edit-top header{font-size:12px;gap:3px}
  .editorial header .mark{width:77px}
  .editorial .edline{font-size:10px}
+ #figtext span{margin-left:2.5vw}
+ #figtext i{font-size:1.1em}
 }
 @media(min-width:580px) and (max-aspect-ratio:1/1){
  .editorial .story .cover{aspect-ratio:1.69}
  .editorial h1{font-size:6.3vw}
  .editorial .story{margin-top:4vw;gap:4vw}
- .editorial .deckbottom:before{font-size:3.5vw}
+ .editorial .deckbottom>em{font-size:3.5vw}
  .editorial .mast{aspect-ratio:1400/232}
 }
 @media(min-width:1100px) and (min-aspect-ratio:5/3){

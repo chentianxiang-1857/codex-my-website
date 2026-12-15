@@ -45,7 +45,7 @@
   mast.append(msg);
   msg.animate([{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)',offset:.17},{opacity:1,offset:.7},{opacity:0}],{duration:860}).onfinish=()=>msg.remove()
  });
- const slides=Array.from(cover.querySelectorAll('img'));
+ const slides=Array.from(cover.querySelectorAll('.cover-shot'));
  let prev=0;
  const edge=document.createElement('i');edge.className='edge';cover.append(edge);
  const pointer=document.createElement('span');pointer.className='leaf-point';pointer.setAttribute('aria-hidden','true');cover.append(pointer);

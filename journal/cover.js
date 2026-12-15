@@ -12,25 +12,28 @@ let sound=true;
  const mast=get('.mast');
  mast.setAttribute('data-press','');
  mast.setAttribute('role','img');
- get('.edline').innerHTML='<span>设计特刊　<i>Vol. 01</i></span><span class="edition-title">STUDIO JOURNAL</span><span>区域公用品牌　 /　 砀山</span>';
- get('.serial').innerHTML='<span>砀山　 /　 品牌与包装<br><em>Red Honesty 2.0</em></span>';
- get('.deckbottom p').hidden=true;
- get('.deckbottom .link').innerHTML='阅读砀山专题 <span aria-hidden="true">↓</span>';
- get('.cover').setAttribute('role','group');
- get('.cover').setAttribute('aria-label','砀山封面作品');
- const figures = ['鲜果礼盒','新年礼赠','城市展厅'];
- const english = ['Packaging','Campaign','Spatial Design'];
- const credit=get('#figtext');
- function label(){
-   const index=[...document.querySelectorAll('.cover img')].findIndex(x=>x.classList.contains('show'));
-   if(index<0)return;
-   credit.innerHTML='<b>0'+(index+1)+'</b>　/　03 <span>'+figures[index]+'</span><i>'+english[index]+'</i>';
-   document.querySelectorAll('.cover img').forEach((x,i)=>x.setAttribute('aria-hidden',i!==index));
- }
- label();
- const turn=document.querySelectorAll('[data-turn]');
-
  const cover=get('.cover');
+ const shots=[...cover.querySelectorAll('.cover-shot')];
+ const turn=document.querySelectorAll('[data-turn]');
+ const credit=get('#figtext'),link=get('.deckbottom .link');
+ const number=n=>String(n).padStart(2,'0');
+ let current=0;
+ function display(index){
+   current=index;
+   const {project,title,link:label,caption,en,case:key}=shots[index].dataset;
+   shots.forEach((shot,i)=>{
+     shot.classList.toggle('show',i===index);
+     shot.setAttribute('aria-hidden',i!==index);
+   });
+   get('.serial span').firstChild.textContent=title;
+   get('.serial em').textContent=project;
+   get('.deckbottom em').textContent=project;
+   link.href='#'+key;
+   link.firstChild.textContent=label+' ';
+   credit.innerHTML='<b>'+number(index+1)+'</b>　/　'+number(shots.length)+' <span>'+caption+'</span><i>'+en+'</i>';
+ }
+ display(0);
+ turn.forEach(b=>b.onclick=()=>display((current+Number(b.dataset.turn)+shots.length)%shots.length));
  let start;
  cover.addEventListener('touchstart',e=>{start=e.touches[0]}, {passive:true});
  cover.addEventListener('touchend',e=>{
@@ -39,12 +42,6 @@ let sound=true;
   if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.5)turn[dx<0?1:0].click();
   start=null;
  },{passive:true});
- document.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{
-   const pics=[...cover.querySelectorAll('img')];
-   const index=(pics.findIndex(pic=>pic.classList.contains('show'))+Number(b.dataset.turn)+pics.length)%pics.length;
-   pics.forEach((pic,i)=>pic.classList.toggle('show',i===index));
-   label()
- });
 })();
 
 (() => {
