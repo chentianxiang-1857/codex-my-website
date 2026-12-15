@@ -282,8 +282,9 @@ footer .sign-off:hover{transform:none!important}
 .festival .project-blurb h3{align-self:start;margin-top:.85vw;justify-self:end}
 .festival .project-blurb p{align-self:center;margin:1.9vw 0 0}
 .festival .read-link{grid-column:2;grid-row:2;align-self:end;justify-self:end}
-.editorial .duo .festival .workshot{order:0;aspect-ratio:2.95;grid-column:1/-1}
-.festival .workshot img{object-position:50% 42%}
+.editorial .duo .festival .workshot{order:0;aspect-ratio:1800/1012;grid-column:1/-1}
+.printed[data-index="1"] .case-detail-bg .plate{aspect-ratio:1800/1012}
+.festival .workshot img,.printed[data-index="1"] .case-detail-bg img{object-fit:contain;transition:filter .45s var(--turn)}
 .filmstrip{display:grid;grid-template-columns:repeat(3,1fr);grid-column:1/-1;gap:1.4vw;margin-top:-1.1vw}
 .filmstrip figure{overflow:hidden}
 .filmstrip img{aspect-ratio:16/9;object-fit:cover}
@@ -300,7 +301,7 @@ footer .sign-off:hover{transform:none!important}
 .editorial .related .duo .tactile .workshot img{position:absolute;right:0;top:0;width:204%;height:auto;object-fit:initial;transform:none;transform-origin:83% 21%}
 @media (hover:hover){
  .editorial .related .duo .tactile:hover .workshot img{transform:scale(1.045)}
- .related .festival:hover .workshot img{transform:scale(1.028)}
+ .editorial .related .festival:hover .workshot img,.printed[data-index="1"] .case-detail-bg .plate:hover img{transform:none;filter:brightness(1.04)}
 }
 /* Author and interview */
 .editorial .profile{grid-template-columns:1fr 1.05fr;align-items:center;gap:0 7.5vw}
@@ -399,7 +400,6 @@ footer .sign-off:hover{transform:none!important}
  .festival .project-blurb p{margin:2vw 0;text-align:left;font-size:15px}
  .festival .project-blurb{position:relative}
  .festival .project-blurb .read-link{position:absolute;top:calc(19vw + 15px);right:0}
- .editorial .duo .festival .workshot{aspect-ratio:1.72}
  .filmstrip{gap:2vw;margin:0}
  .filmstrip figcaption,.field-diptych figcaption,.scenes span{font-size:clamp(11px,2.7vw,16px);margin-top:1.6vw;gap:.55em}
  .editorial .related .duo .tactile{grid-template-columns:1fr;gap:0}

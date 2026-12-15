@@ -1,7 +1,7 @@
 const sources={
   "13": "images/optimized/20251223red-honesty-2-0-111-b15c46c352.jpg",
   "14": "images/optimized/20251223red-honesty-2-0-121-a1b2efdf58.jpg",
-  "20": "images/optimized/2020-004-15e6b00720.jpg",
+  "20": "images/optimized/2020-003-7609911480.jpg",
   "28": "images/optimized/smarttouch-fit-1-011-dbde391d8f.jpg",
   "29": "images/optimized/smarttouch-fit-1-012-40ac3c5e34.jpg",
   "46": "images/dangshan-pic/砀山品牌20251223Red Honesty 2.0 _副本_页面_118.jpg"

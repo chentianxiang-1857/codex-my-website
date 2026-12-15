@@ -38,8 +38,8 @@ const studioEdition = (() => {
   all(related,'.duo>a').forEach((a,i)=>{
    const heading=one(a,'h3'),desc=one(a,'p');
    const photo=one(a,'img');
-   photo.src=i?stills[2][0]:stills[1][1];
-   photo.alt=i?'smart FIT 触摸区域细节':'五福春节庭院';
+   photo.src=i?stills[2][0]:stills[1][0];
+   photo.alt=i?'smart FIT 触摸区域细节':'支付宝「集五福 福相伴」主视觉';
    a.classList.add(i?'tactile':'festival');
    const text=document.createElement('div');text.className='project-blurb';
    text.innerHTML='<span class="section-id">0'+(i+2)+'　 /　 '+(i?'辅助产品设计':'节庆视觉系统')+'</span><div class="other-name">'+titles[i+1]+'</div>';
@@ -49,7 +49,7 @@ const studioEdition = (() => {
    if(!i){
      const sequence=document.createElement('div');
      sequence.className='filmstrip';
-     sequence.innerHTML=[4,5,11].map((n,j)=>'<figure><img loading="lazy" alt="" src="'+stills[1][n]+'"><figcaption><i>0'+(j+1)+'</i>'+['角色手稿','场景设定','节庆物料'][j]+'</figcaption></figure>').join('');
+     sequence.innerHTML=[3,5,11].map((n,j)=>'<figure><img loading="lazy" alt="" src="'+stills[1][n]+'"><figcaption><i>0'+(j+1)+'</i>'+['角色设定','场景设定','节庆物料'][j]+'</figcaption></figure>').join('');
      a.append(sequence)
    }
   });
@@ -108,15 +108,17 @@ const studioEdition = (() => {
   const topImage=one(hero,'.case-detail-bg');
   const intro=one(hero,'.container');
   const media=all(paper,'.plate');
-  // Exchange plates without dropping any of the source images or their captions.
-  const target=media[[14,1,8][index]];
+  // Wufu already opens on its campaign key visual. Keep the courtyard in the gallery.
+  const target=media[[14,0,8][index]];
   const source=one(topImage,'.plate');
   const frame=target.parentElement;
-  const oldImage=one(source,'img');
-  const placeholder=document.createComment('opening image');
-  target.replaceWith(placeholder);source.replaceWith(target);placeholder.replaceWith(source);
+  if(target!==source){
+   const oldImage=one(source,'img');
+   const placeholder=document.createComment('opening image');
+   target.replaceWith(placeholder);source.replaceWith(target);placeholder.replaceWith(source);
+   frame.querySelector('figcaption').innerHTML='<span>'+(index===0?'Identity':'Product')+'</span><span>'+oldImage.alt+'</span>';
+  }
   one(target,'img').loading='eager';
-  frame.querySelector('figcaption').innerHTML='<span>'+['Identity','Key Visual','Product'][index]+'</span><span>'+oldImage.alt+'</span>';
   const kicker=one(hero,'.case-detail-kicker');kicker.remove();
   const title=document.createElement('div');title.className='chapter-type';
   title.innerHTML='<div>'+titles[index]+'</div><i>'+num(index+1)+'</i>';
