@@ -3,7 +3,23 @@ const studioEdition = (() => {
  const one=(root,s)=>root.querySelector(s),all=(root,s)=>Array.from(root.querySelectorAll(s));
  const num=i=>String(i).padStart(2,'0');
  const titles=['Red <em>Honesty</em>','Alipay <em>Wufu</em>','smart <em>FIT</em>'];
- // Reuse the local case plates in the index. No additional photo exports.
+ // Retain the original src for full-resolution inspection. Small previews
+ // share a filename with the source plate except for long print filenames.
+ function prepare(root){
+   const compact=matchMedia('(max-width: 900px)').matches;
+   all(root,'img').forEach(img=>{
+     const rail=img.closest('.proof-rail');
+     const preview=img.closest('.scenes,.filmstrip');
+     const key=img.getAttribute('src').split('/').pop().replace(/^.*页面_/,'ds-').replace(/\.jpg$/,'');
+     if(rail || preview || compact){
+       const thumb=rail || (compact && preview);
+       img.srcset='images/reader/'+key+(thumb?'-thumb':'')+'.webp';
+       img.addEventListener('error',()=>img.removeAttribute('srcset'),{once:true});
+     }
+     img.decoding='async';
+     img.loading='lazy';
+   });
+ }
  const stills=journalData.cases.map(html=>{
    const template=document.createElement('template');template.innerHTML=html;
    return all(template.content,'img').map(im=>im.getAttribute('src'));
@@ -37,9 +53,6 @@ const studioEdition = (() => {
   one(related,'.kicker').outerHTML=tag('02 — 03　/　项目选读','Selected Works','2017 — 2022');
   all(related,'.duo>a').forEach((a,i)=>{
    const heading=one(a,'h3'),desc=one(a,'p');
-   const photo=one(a,'img');
-   photo.src=i?stills[2][0]:stills[1][0];
-   photo.alt=i?'smart FIT 触摸区域细节':'支付宝「集五福 福相伴」主视觉';
    a.classList.add(i?'tactile':'festival');
    const text=document.createElement('div');text.className='project-blurb';
    text.innerHTML='<span class="section-id">0'+(i+2)+'　 /　 '+(i?'辅助产品设计':'节庆视觉系统')+'</span><div class="other-name">'+titles[i+1]+'</div>';
@@ -50,6 +63,7 @@ const studioEdition = (() => {
      const sequence=document.createElement('div');
      sequence.className='filmstrip';
      sequence.innerHTML=[3,5,11].map((n,j)=>'<figure><img loading="lazy" alt="" src="'+stills[1][n]+'"><figcaption><i>0'+(j+1)+'</i>'+['角色设定','场景设定','节庆物料'][j]+'</figcaption></figure>').join('');
+     prepare(sequence);
      a.append(sequence)
    }
   });
@@ -169,7 +183,7 @@ const studioEdition = (() => {
      rail.children[g].setAttribute('aria-pressed',g===current);
     });
     one(control,'.folio-count span').textContent=num(current+1)+'　/　'+num(slides.length);
-    const img=one(slides[current],'img');img.loading='eager';
+    if(animate)one(slides[current],'img').loading='eager';
     if(animate&&prev!==current){
      change(slides[current],j<prev);
      cue('flip')
@@ -190,6 +204,7 @@ const studioEdition = (() => {
      e.preventDefault();select(current+(e.key==='ArrowLeft'?-1:1));rail.children[current].focus({preventScroll:true})
     }
    };
+   prepare(rail);
    select(history.state?.pages?.[n] || 0,false);
   });
   // Retain one reading order for zoom, swiping and keyboard navigation.
@@ -204,6 +219,7 @@ const studioEdition = (() => {
     const essay=document.createElement('div');
     essay.className='field-diptych';
     essay.innerHTML='<figure><img src="'+stills[0][0]+'" loading="lazy" alt="砀山品牌标志"><figcaption>01　/　产地识别</figcaption></figure><figure><img src="'+stills[0][7]+'" loading="lazy" alt="果园与产地传播画面"><figcaption>02　/　户外传播</figcaption></figure>';
+    prepare(essay);
     one(paper,'.case-detail-principles').before(essay);
     sets[2].classList.add('architecture');
   }else if(index===1){
@@ -215,6 +231,7 @@ const studioEdition = (() => {
       key.onclick=()=>jump(sets[0],idx-1);
       scene.append(key);
     });
+    prepare(scene);
     chapters[0].after(scene);
     sets.forEach(s=>s.classList.add('cinema'));
   }else{
@@ -222,6 +239,7 @@ const studioEdition = (() => {
     const specimen=document.createElement('div');
     specimen.className='specimen';
     specimen.innerHTML='<div><small>02　 /　 Interaction Study</small><h3>一次触摸，<br>一次确认。</h3><button>查看交互图解　↗</button></div><div class="hand"><img src="'+sources[28]+'" loading="lazy" alt="手指触摸与背夹使用示意"></div>';
+    prepare(specimen);
     chapters[1].after(specimen);
     const i=all(sets[1],'figure img').findIndex(im=>im.getAttribute('src')===sources[28]);
     one(specimen,'button').onclick=()=>jump(sets[1],Math.max(0,i));
@@ -236,5 +254,5 @@ const studioEdition = (() => {
    one(title,'i').animate([{opacity:0,transform:'translateY(-.16em)'},{opacity:1,transform:'none'}],{...animation,delay:250});
   }
  }
- return {home,story};
+ return {home,story,prepare};
 })();

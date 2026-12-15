@@ -8,7 +8,7 @@
  const links=document.createElement('div');
  links.className='proof-links';
  links.innerHTML='<a href="#consult">品牌自检 ↗</a><a href="classic.html">切换经典版 ⇄</a>';
- const picture=$('.profile img');
+ const picture=$('.profile picture');
  const nav=$('.edit-top nav');
  nav.querySelector('.aboutnav').insertAdjacentHTML('afterend','<a class="service-nav" href="#services">服务</a>');
  const band=document.createElement('div');
@@ -92,12 +92,12 @@
  const storyLinks=$$('a[href$="dangshan.html"],a[href$="wufu.html"],a[href$="smartfit.html"]');
  for(const a of storyLinks)a.href='#'+a.getAttribute('href').split('/').pop().split('.')[0];
  $('.feature .lhs').insertAdjacentHTML('afterbegin','<a href="#dangshan"></a>');
- $('.feature .lhs a').append($('.feature .lhs img'));
- $('.feature .duo').querySelectorAll('img').forEach(img=>{
+ $('.feature .lhs a').append($('.feature .lhs picture'));
+ $('.feature .duo').querySelectorAll('picture').forEach(img=>{
   const a=document.createElement('a');a.href='#dangshan';img.before(a);a.append(img)
  });
  $$('.related a').forEach(a=>{
-  const photo=$('img',a),frame=document.createElement('div');
+  const photo=$('picture',a),frame=document.createElement('div');
   frame.className='workshot';photo.before(frame);frame.append(photo);
   a.insertAdjacentHTML('beforeend','<span class="go-work" aria-hidden="true">↗</span>')
  });
@@ -185,7 +185,11 @@
   const next=(index+1)%3;
   viewer.style.setProperty('--accent',accents[index]);
   const paper=$('.leaves',viewer);
-  paper.innerHTML=data.cases[index]+'<a class="next-study" href="#'+hashes[next]+'"><small>下一项目　/　'+number(next+1)+'</small><strong>'+titles[next]+' ↗</strong><img loading="lazy" src="'+coverFiles[next]+'" alt=""></a>';
+  // Set sizes before the HTML becomes live. The zoom viewer still uses img.src.
+  const pages=document.createElement('template');
+  pages.innerHTML=data.cases[index]+'<a class="next-study" href="#'+hashes[next]+'"><small>下一项目　/　'+number(next+1)+'</small><strong>'+titles[next]+' ↗</strong><img loading="lazy" src="'+coverFiles[next]+'" alt=""></a>';
+  studioEdition.prepare(pages.content);
+  paper.replaceChildren(pages.content);
   $('.case-detail-kicker',paper).insertAdjacentHTML('beforebegin','<div class="project-name"><em>'+number(index+1)+'</em>'+titles[index]+'</div>');
   items=$$('img:not(.next-study img)',paper);
   items.forEach((im,i)=>{
@@ -199,6 +203,7 @@
    const table=document.createElement('div');
    table.className='comparison';
    table.innerHTML='<div class="compare"><img loading="lazy" src="'+sources[14]+'" alt="砀山阳光玫瑰葡萄包装"><img loading="lazy" src="'+sources[13]+'" alt="砀山油桃包装"><div class="seam"><b>↔</b></div><input type="range" aria-label="拖动对照油桃与葡萄包装" min="0" max="100" value="50"></div><figcaption>油桃　 /　 阳光玫瑰<span>拖动分界线，对照标志与色彩</span></figcaption>';
+   studioEdition.prepare(table);
    spreads[1].before(table);
    const slider=$('input',table);
    slider.oninput=()=>slider.parentElement.style.setProperty('--split',slider.value+'%');

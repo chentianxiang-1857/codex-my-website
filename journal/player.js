@@ -29,7 +29,9 @@
     issue.innerHTML = festive ? '新年特刊　<i>2027</i>' : issueDefault;
     issue.style.color = festive ? 'var(--red)' : '';
     mast.setAttribute('aria-label', festive ? 'Method Imagination 2027 · 新年快乐' : 'Method Imagination');
-    player.poster = festive ? 'journal/Dawn-2027.jpg' : 'journal/cover.jpg';
+    player.poster = compact
+      ? (festive ? 'images/reader/Dawn-2027.webp' : 'images/reader/cover.webp')
+      : (festive ? 'journal/Dawn-2027.jpg' : 'journal/cover.jpg');
     const film = festive ? 'Dawn-2027' : 'Typeset';
     player.src = 'journal/' + film + (compact ? '-compact.mp4' : '.mp4');
     run();
