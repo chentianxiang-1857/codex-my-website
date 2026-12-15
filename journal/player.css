@@ -41,3 +41,11 @@
  .editorial .edline{white-space:nowrap;gap:3px;font-size:9.5px;letter-spacing:0}
  .editorial .edline i{font-size:13px}
 }
+
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .editorial .edit-top header .type-tools.pending .type-audio span{display:block;white-space:nowrap;font-size:11px;color:#ae251a}
+ .editorial .edit-top header .type-tools.pending .type-audio{width:auto;gap:5px;padding-inline:0}
+}
+@media(max-width:359px){
+ .editorial .edit-top header .type-tools.pending .type-audio i{display:none}
+}

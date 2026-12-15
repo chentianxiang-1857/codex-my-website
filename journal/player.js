@@ -4,7 +4,9 @@
   player.className = 'type-film';
   player.loop = true;
   player.playsInline = true;
-  player.preload = 'metadata';
+  player.setAttribute('webkit-playsinline','');
+  player.defaultMuted = player.muted = true;
+  player.preload = 'auto';
   const compact = matchMedia('(max-width: 700px)').matches;
   // January is defined in China Standard Time, irrespective of the visitor's time zone.
   const opening = Date.parse('2027-01-01T00:00:00+08:00');
@@ -41,64 +43,86 @@
   const [audioBtn,playBtn] = toolbar.querySelectorAll('button');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const modal = document.querySelector('dialog');
+  const mobile = matchMedia('(max-width:760px), (pointer:coarse)');
   let hold = reduced.matches, wantsAudio = true, visible = false, ticket = 0;
+  let pendingSound = false, blocked = false;
+  const eligible = () => visible && !document.hidden && !modal.open &&
+    !document.documentElement.classList.contains('reading') && !hold && !player.hidden;
   function update() {
     const action = player.paused ? '播放刊头' : '暂停刊头';
     playBtn.setAttribute('aria-label', action);
     playBtn.title = action;
     toolbar.classList.toggle('running', !player.paused);
     toolbar.classList.toggle('audible', !player.muted && !player.paused);
-    const off = !wantsAudio;
-    const caption = off ? '开启声音' : '关闭声音';
-    audioBtn.querySelector('span').textContent = caption;
+    const caption = wantsAudio ? '关闭声音' : '开启声音';
+    toolbar.classList.toggle('pending',pendingSound);
+    audioBtn.querySelector('span').textContent = pendingSound && mobile.matches ?
+      (blocked ? '点按播放' : '点按有声') : caption;
     audioBtn.setAttribute('aria-label',caption);
     audioBtn.title = caption;
   }
+  function setSound(on, pending=false) {
+    pendingSound = pending;
+    wantsAudio = sound = Boolean(on);
+    player.muted = !wantsAudio;
+    modal.querySelector('video').muted = !wantsAudio;
+    update();
+    document.dispatchEvent(new Event('edition-sound'));
+  }
   async function run() {
     const seq = ++ticket;
-    if (!visible || document.hidden || modal.open || document.documentElement.classList.contains('reading') || hold) {
+    if (!eligible()) {
+      player.autoplay = false;
       player.pause();
       update();
       return;
     }
     player.muted = !wantsAudio;
-    try { await player.play(); }
-    catch(e) {
-      if(seq!==ticket) return;
-      if (e.name === 'NotAllowedError' && !player.muted) {
-        wantsAudio = false;
-        sound = false;
-        document.dispatchEvent(new Event('edition-sound'));
-        player.muted = true;
-        try { await player.play() } catch {}
+    player.autoplay = true;
+    try {
+      await player.play();
+    } catch (error) {
+      if (seq !== ticket || !eligible() || player.error) return;
+      // A browser restriction is temporary. A visitor's own mute choice is not.
+      if (!player.muted) {
+        setSound(false, true);
+        try { await player.play(); } catch { /* Offer playback on a tap below. */ }
       }
     }
+    if (seq !== ticket) return;
+    blocked = player.paused;
     update();
   }
+  function startWithSound() {
+    hold = false;
+    setSound(true);
+    run();
+  }
   function toggle() {
+    if (player.paused && pendingSound) return startWithSound();
     hold = !player.paused;
     run();
   }
   window.pressPlayback = {
     get enabled(){return wantsAudio},
-    set(on) {
-      wantsAudio = Boolean(on);
-      sound = wantsAudio;
-      player.muted = !wantsAudio;
-      const short = modal.querySelector('video');
-      short.muted = !wantsAudio;
-      update();
-      document.dispatchEvent(new Event('edition-sound'));
-    }
+    set(on) { setSound(on); }
   };
-  audioBtn.onclick = () => {
-    window.pressPlayback.set(!wantsAudio);
-    if (wantsAudio && player.paused) { hold=false; run(); }
-  };
+  audioBtn.onclick = () => wantsAudio ? setSound(false) : startWithSound();
   modal.querySelector('.audio').addEventListener('click',()=>window.pressPlayback.set(!modal.querySelector('video').muted));
   playBtn.onclick = toggle;
-  player.onclick = toggle;
-  player.onplaying = player.onvolumechange = player.onpause = update;
+  player.onclick = () => {
+    if (mobile.matches && pendingSound) startWithSound();
+    else toggle();
+  };
+  // Keep play() inside the trusted tap. A scroll or a programmatic page turn
+  // must not start sound, nor should a tap undo a manual pause or mute.
+  document.querySelector('.edit-top').addEventListener('click',event=>{
+    if (!event.isTrusted || !mobile.matches || !eligible() || !pendingSound) return;
+    if (event.target.closest('.type-tools,.mast,a,button:not([data-turn])')) return;
+    startWithSound();
+  },true);
+  player.onplaying = () => { blocked=false; update(); };
+  player.onvolumechange = player.onpause = update;
   player.onerror = () => {
     if (isJanuary) {
       failed = true;
@@ -109,13 +133,22 @@
     toolbar.hidden = true;
   };
   reduced.onchange = () => {hold = reduced.matches; run()};
+  function inView() {
+    const rect=mast.getBoundingClientRect();
+    return rect.height>0 && Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top)>rect.height*.1;
+  }
   const observer = new IntersectionObserver(([entry])=>{
     visible = entry.intersectionRatio > .1;
     run();
   },{threshold:[0,.1]});
+  visible=inView();
   observer.observe(mast);
   selectIssue();
-  window.addEventListener('pageshow', selectIssue);
+  window.addEventListener('pageshow', () => {
+    visible=inView();
+    selectIssue();
+    if (player.paused && eligible()) run();
+  });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) selectIssue();
     run();
