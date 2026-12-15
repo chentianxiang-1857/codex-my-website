@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="brand.css">
     <link rel="stylesheet" href="diagnosis.css">
+    <link rel="stylesheet" href="editions.css">
 </head>
 <body class="diagnosis-body">
     <nav class="navbar">
@@ -24,7 +25,7 @@
             <a href="index.html#hero" class="diagnosis-back-link">返回首页</a>
             <ul class="nav-links">
                 <li><a href="index.html#method">方法</a></li>
-                <li><a href="index.html#cases">项目实践</a></li>
+                <li><a href="index.html#cases">项目<span class="extended-label">实践</span></a></li>
                 <li><a href="index.html#services">服务</a></li>
                 <li><a href="diagnosis.html" class="is-active">预诊</a></li>
                 <li><a href="index.html#contact">联系</a></li>
@@ -564,6 +565,15 @@
                 }
             });
         })();
+    </script>
+    <script>
+        // Both editions share this form. Keep the visitor in the originating edition.
+        if (new URLSearchParams(location.search).get('from') === 'classic') {
+            document.querySelectorAll('a[href^="index.html#"]').forEach(link => {
+                link.href = 'classic.html' + link.hash;
+            });
+            document.querySelector('.nav-links a[href="diagnosis.html"]').href = 'diagnosis.html?from=classic';
+        }
     </script>
 </body>
 </html>

@@ -1,0 +1,43 @@
+.mast{position:relative}
+.type-film{position:absolute;inset:0;z-index:1;height:100%;width:100%;object-fit:contain;background:#fff;cursor:pointer;mix-blend-mode:multiply}
+.mast:has(.type-film:not([hidden]))>:not(.type-film){visibility:hidden}
+.type-tools{display:flex;align-items:center;margin-left:auto;color:#35342f;font-size:13px}
+.type-tools+nav{margin-left:0}
+.type-tools button{display:flex;align-items:center;justify-content:center;min-height:42px}
+.type-tools button:hover{color:#af271c}
+.type-audio{gap:9px;padding-inline:5px}
+.type-audio i{display:flex;align-items:center;gap:2.5px;height:18px}
+.type-audio b{display:block;width:1.5px;height:3px;background:currentColor}
+.type-audio b:nth-child(2){height:7px;animation-delay:-.4s!important}
+.type-audio b:nth-child(3){height:15px;animation-delay:-.25s!important}
+.type-audio b:nth-child(4){height:10px;animation-delay:-.64s!important}
+.type-tools.audible .type-audio i{color:#b5281d}
+.type-tools.audible b{animation:level .76s ease-in-out infinite alternate}
+@keyframes level{from{transform:scaleY(.32)}to{transform:scaleY(1.14)}}
+.type-play{width:37px}
+.type-play i{width:0;height:0;border-left:9px solid currentColor;border-block:6px solid transparent}
+.running .type-play i{width:8px;height:11px;border:0;border-inline:2px solid currentColor}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .type-film{object-fit:fill;height:auto;aspect-ratio:1400/198;margin:auto}
+ .type-tools{margin-right:auto;font-size:12px}
+ .type-play{width:30px}
+ .type-audio{gap:6px;padding:0}
+}
+@media(max-width:489px){
+ .type-audio span{display:none}
+ .type-audio{width:32px}
+ .type-tools:not(.audible) .type-audio i{position:relative}
+ .type-tools:not(.audible) .type-audio i:after{content:"";position:absolute;height:1px;width:22px;top:9px;left:-2px;background:#af271c;transform:rotate(-43deg)}
+}
+@media(max-width:370px){
+ .editorial header:has(.type-tools){gap:3px}
+ .editorial .type-tools+nav{gap:9px;font-size:12px}
+ .editorial aside a{padding-inline:8px}
+ .editorial aside button{padding-inline:8px}
+}
+@media(prefers-reduced-motion:reduce){.type-tools.audible b{animation:none}}
+
+@media(max-width:370px){
+ .editorial .edline{white-space:nowrap;gap:3px;font-size:9.5px;letter-spacing:0}
+ .editorial .edline i{font-size:13px}
+}
