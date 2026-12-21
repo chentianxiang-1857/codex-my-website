@@ -15,7 +15,7 @@
   key.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 11V13M7 7V17M12 3V21M17 8V16M22 11V13"/><path class="strike" d="M2 22L22 2"/></svg><span></span>';
   key.onclick=()=>player.set(!player.enabled);
   if(box===band)box.querySelector('nav').before(key);
-  else if(box.classList.contains('reader-head'))box.querySelector('a').before(key);
+  else if(box.classList.contains('reader-head'))box.querySelector('a[href="#contact"]').before(key);
   else box.prepend(key)
  };
  makeSwitch(band);makeSwitch(document.querySelector('.zoom-tools'));makeSwitch(folio.querySelector('.reader-head'));
@@ -95,8 +95,8 @@
   if(el.closest('.manifest')&&el.matches('summary')){
    play('idea'+[...document.querySelectorAll('.manifest summary')].indexOf(el));return
   }
-  if(el.matches('[data-dismiss],.exit-zoom'))play('return');
-  else if(el.matches('.next-study,.thread,.feature a,.related a,.plate,[href="#consult"],.chapters button'))play('leaf');
+  if(el.matches('[data-dismiss],.reader-home,.exit-zoom'))play('return');
+  else if(el.matches('.next-study,.character-link,.thread,.feature a,.related a,.plate,[href="#consult"],.chapters button'))play('leaf');
   else if(el.matches('[data-turn],[data-n],.scale-key'))play('flip');
   else if(el.matches('summary,.index-button,.switch-offer button,.qa-buttons button,nav a,.deckbottom a,[href="#top"]'))play('select')
  });

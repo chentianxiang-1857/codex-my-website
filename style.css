@@ -2201,7 +2201,7 @@ a.channel-value:hover {
     }
 
     .case-visual {
-        position: static;
+        position: relative;
     }
 
     .about-grid {

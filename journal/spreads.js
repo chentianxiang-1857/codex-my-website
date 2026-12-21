@@ -3,6 +3,8 @@ const studioEdition = (() => {
  const one=(root,s)=>root.querySelector(s),all=(root,s)=>Array.from(root.querySelectorAll(s));
  const num=i=>String(i).padStart(2,'0');
  const titles=['Red <em>Honesty</em>','Alipay <em>Wufu</em>','smart <em>FIT</em>'];
+ // The second project has its own page outside the three dialog readers.
+ const projectNo=index=>num([1,3,4][index]);
  // Retain the original src for full-resolution inspection. Small previews
  // share a filename with the source plate except for long print filenames.
  function prepare(root){
@@ -50,12 +52,12 @@ const studioEdition = (() => {
   one(feature,'.lhs .cap').innerHTML='<i>Fig. 01</i>新年礼赠的两种表达';
   const link=one(right,'a');link.textContent='阅读完整案例　↗';
   duo.insertAdjacentHTML('beforeend','<p class="margin-note">同一个标志，<br>从包装走进城市空间。</p>');
-  one(related,'.kicker').outerHTML=tag('02 — 03　/　项目选读','Selected Works','2017 — 2022');
+  one(related,'.kicker').outerHTML=tag('03 — 04　/　项目选读','Selected Works','2017 — 2022');
   all(related,'.duo>a').forEach((a,i)=>{
    const heading=one(a,'h3'),desc=one(a,'p');
    a.classList.add(i?'tactile':'festival');
    const text=document.createElement('div');text.className='project-blurb';
-   text.innerHTML='<span class="section-id">0'+(i+2)+'　 /　 '+(i?'辅助产品设计':'节庆视觉系统')+'</span><div class="other-name">'+titles[i+1]+'</div>';
+   text.innerHTML='<span class="section-id">'+projectNo(i+1)+'　 /　 '+(i?'辅助产品设计':'节庆视觉系统')+'</span><div class="other-name">'+titles[i+1]+'</div>';
    text.append(heading,desc);
    text.insertAdjacentHTML('beforeend','<span class="read-link">翻阅项目　↗</span>');
    a.append(text);
@@ -135,10 +137,10 @@ const studioEdition = (() => {
   one(target,'img').loading='eager';
   const kicker=one(hero,'.case-detail-kicker');kicker.remove();
   const title=document.createElement('div');title.className='chapter-type';
-  title.innerHTML='<div>'+titles[index]+'</div><i>'+num(index+1)+'</i>';
+  title.innerHTML='<div>'+titles[index]+'</div><i>'+projectNo(index)+'</i>';
   const year=one(paper,'.case-detail-meta div:nth-child(2) dd').textContent;
   hero.prepend(title);
-  hero.insertAdjacentHTML('afterbegin',tag('项目特写　 /　'+num(index+1),'Method Imagination',year));
+  hero.insertAdjacentHTML('afterbegin',tag('项目特写　 /　'+projectNo(index),'Method Imagination',year));
   name.innerHTML=['砀山区域公用品牌','支付宝「五福」','视障辅助产品设计'][index];
   const labels=topics[index];
   const chapters=all(paper,'.case-detail-intro');
@@ -246,7 +248,7 @@ const studioEdition = (() => {
     sets.forEach(s=>s.classList.add('blueprint'));
   }
   const later=one(paper,'.next-study');
-  one(later,'small').insertAdjacentHTML('afterend','<div class="next-name">'+titles[(index+1)%3]+'</div>');
+  one(later,'small').insertAdjacentHTML('afterend','<div class="next-name">'+(index===0?'Wang <em>Shuli</em>':titles[(index+1)%3])+'</div>');
   paper.classList.add('printed');
   if(!reduced.matches){
    const animation={duration:690,delay:120,easing:'cubic-bezier(.18,.74,.2,1)',fill:'backwards'};
@@ -254,5 +256,5 @@ const studioEdition = (() => {
    one(title,'i').animate([{opacity:0,transform:'translateY(-.16em)'},{opacity:1,transform:'none'}],{...animation,delay:250});
   }
  }
- return {home,story,prepare};
+ return {home,story,prepare,projectNo};
 })();

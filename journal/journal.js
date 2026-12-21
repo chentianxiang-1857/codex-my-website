@@ -60,6 +60,8 @@
  const titles=['砀山区域公用品牌','支付宝「五福」','smart FIT'];
  const hashes=['dangshan','wufu','smartfit','consult'];
  const coverFiles=[sources[46],sources[20],sources[29]];
+ const character=$('.character-link');
+ if(new URLSearchParams(location.search).get('preview')==='2027')character.search='?preview=2027';
  const accents=['#bd321b','#ad202c','#234093'];
  const profile=$('#about>div');
  profile.innerHTML='<small>发起人　/　FOUNDER</small><h2>陈天翔</h2><p>'+data.bio[0]+'</p><details><summary>更多个人经历</summary>'+data.bio.slice(1).map(t=>'<p>'+t+'</p>').join('')+'</details><a class="link" href="#contact">联系陈天翔 ↗</a>';
@@ -187,10 +189,22 @@
   const paper=$('.leaves',viewer);
   // Set sizes before the HTML becomes live. The zoom viewer still uses img.src.
   const pages=document.createElement('template');
-  pages.innerHTML=data.cases[index]+'<a class="next-study" href="#'+hashes[next]+'"><small>下一项目　/　'+number(next+1)+'</small><strong>'+titles[next]+' ↗</strong><img loading="lazy" src="'+coverFiles[next]+'" alt=""></a>';
-  studioEdition.prepare(pages.content);
+  pages.innerHTML=data.cases[index];
+  const following=document.createElement('a');
+  following.className='next-study';
+  if(index===0){
+   following.href=character.href;
+   following.innerHTML='<small>下一项目　/　02</small><strong>王树梨 ↗</strong><img loading="lazy" src="wangshuli/media/hero-s.webp" width="850" height="816" alt="">';
+   studioEdition.prepare(pages.content);
+   pages.content.append(following);
+  }else{
+   following.href='#'+hashes[next];
+   following.innerHTML='<small>下一项目　/　'+studioEdition.projectNo(next)+'</small><strong>'+titles[next]+' ↗</strong><img loading="lazy" src="'+coverFiles[next]+'" alt="">';
+   pages.content.append(following);
+   studioEdition.prepare(pages.content);
+  }
   paper.replaceChildren(pages.content);
-  $('.case-detail-kicker',paper).insertAdjacentHTML('beforebegin','<div class="project-name"><em>'+number(index+1)+'</em>'+titles[index]+'</div>');
+  $('.case-detail-kicker',paper).insertAdjacentHTML('beforebegin','<div class="project-name"><em>'+studioEdition.projectNo(index)+'</em>'+titles[index]+'</div>');
   items=$$('img:not(.next-study img)',paper);
   items.forEach((im,i)=>{
    const button=document.createElement('button');
@@ -209,7 +223,7 @@
    slider.oninput=()=>slider.parentElement.style.setProperty('--split',slider.value+'%');
   }
   const actions=$('.case-detail-actions',paper);
-  actions.innerHTML='<button data-dismiss>返回浏览</button><a href="#contact">预约沟通 ↗</a>';
+  actions.innerHTML='<a href="#top" class="reader-home">回到首页 ↑</a><a href="#contact">预约沟通 ↗</a>';
   studioEdition.story(paper,index,viewer,flick);
   items=$$('.plate img',paper);
   items.forEach((img,i)=>img.parentElement.onclick=()=>show(i));
@@ -238,17 +252,37 @@
  }
  let currentPage='',closing=null,readerObserver=null;
  const baseTitle=document.title;
- function closePage(){
+ const fromCharacter=document.referrer.startsWith(new URL('wangshuli/',location.href).href);
+ if(fromCharacter&&history.length>1&&hashes.includes(location.hash.slice(1))&&!history.state){
+  history.replaceState({book:true},'',location.href);
+ }
+ function saveReader(){
+  if(!currentPage)return;
+  const pages=$$('.proof-rail',viewer).map(el=>$$('button',el).findIndex(b=>b.getAttribute('aria-pressed')==='true'));
+  history.replaceState({...history.state,folioY:viewer.scrollTop,pages},'',location.href)
+ }
+ function closePage(home=false){
+  if(closing)closing.cancel();
+  if(home){
+   for(const a of viewer.getAnimations())a.cancel();
+   window.scrollTo({top:0,behavior:'instant'});
+   progress();
+  }
   if(zoom.open)zoom.close();
   readerObserver?.disconnect();currentPage='';document.title=baseTitle;
   if(!viewer.open)return;
   function finish(){
    viewer.close();document.documentElement.classList.remove('reading');closing=null;
+   if(home){
+    window.scrollTo({top:0,behavior:'instant'});
+    $('.edit-top .mark').focus({preventScroll:true});
+    return
+   }
    const target=location.hash&&document.getElementById(location.hash.slice(1));
    if(target&&['#contact','#work','#top'].includes(location.hash)&&history.state?.jump)target.scrollIntoView();
   }
   if(reduce.matches)return finish();
-  closing=viewer.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],{duration:390,easing:'cubic-bezier(.7,0,.25,1)'});
+  closing=viewer.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:home?'inset(0 0 100% 0)':'inset(0 0 0 100%)'}],{duration:home?490:390,easing:'cubic-bezier(.7,0,.25,1)'});
   closing.onfinish=finish
  }
  function openPage(key,origin){
@@ -262,7 +296,7 @@
 
   currentPage=key;
   document.title=(titles[index]||'品牌自检')+' · 方法想象®';
-  viewer.innerHTML='<div class="reader-head"><button data-dismiss>← 返回</button><span>'+ (titles[index]||'品牌自检')+'</span><a href="#contact">联系 ↗</a><i></i></div><div class="leaves"></div>';
+  viewer.innerHTML='<div class="reader-head"><button data-dismiss>← 返回</button><a href="#top" class="reader-home">首页</a><span>'+ (titles[index]||'品牌自检')+'</span><a href="#contact">联系 ↗</a><i></i></div><div class="leaves"></div>';
   if(index===3)diagnostic();
   else{
    article(index);
@@ -282,23 +316,23 @@
  viewer.onscroll=()=>{const i=$('.reader-head i',viewer);if(i)i.style.transform='scaleX('+(viewer.scrollTop/Math.max(1,viewer.scrollHeight-viewer.clientHeight))+')'};
  function dismiss(){
   if(history.state?.book)history.back();
-  else{history.replaceState({jump:true},'',location.pathname+'#work');closePage()}
+  else{history.replaceState(null,'','#top');closePage(true)}
  }
  viewer.oncancel=e=>{e.preventDefault();dismiss()};
  document.addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  if(closing&&viewer.contains(e.target)){e.preventDefault();return}
   if(e.target.closest('[data-dismiss]')){dismiss();return}
   const a=e.target.closest('a');if(!a)return;
   const key=a.hash.slice(1);
-  if(hashes.includes(key)&&a.pathname===location.pathname){
-   e.preventDefault();
-   if(currentPage){
-    const pages=$$('.proof-rail',viewer).map(el=>$$('button',el).findIndex(b=>b.getAttribute('aria-pressed')==='true'));
-    history.replaceState({...history.state,folioY:viewer.scrollTop,pages},'',location.href)
-   }
+  if(a.href===character.href){saveReader();return}
+  if(viewer.contains(a)&&key==='top'){
+   e.preventDefault();saveReader();history.pushState(null,'','#top');closePage(true)
+  }else if(hashes.includes(key)&&a.pathname===location.pathname){
+   e.preventDefault();saveReader();
    history.pushState({book:true},'','#'+key);openPage(key,a.closest('.related,.feature')?$('img',a):null);
   }else if(viewer.contains(a)&&key==='contact'){
-   e.preventDefault();history.pushState({jump:true},'','#contact');closePage()
+   e.preventDefault();saveReader();history.pushState({jump:true},'','#contact');closePage()
   }
  });
  window.addEventListener('popstate',()=>{const key=location.hash.slice(1);if(hashes.includes(key)||viewer.open)openPage(key)});

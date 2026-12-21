@@ -48,6 +48,22 @@
   const mobile = matchMedia('(max-width:760px), (pointer:coarse)');
   let hold = reduced.matches, wantsAudio = true, visible = false, ticket = 0;
   let pendingSound = false, blocked = false;
+  // Keep explicit settings for the trip to the standalone feature and back.
+  const stateKey = 'press-return';
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(stateKey));
+    if (saved && (document.referrer.startsWith(new URL('wangshuli/',location.href).href) ||
+        performance.getEntriesByType('navigation')[0]?.type === 'back_forward')) {
+      hold = hold || saved.hold;
+      wantsAudio = sound = !saved.muted;
+      modal.querySelector('video').muted = !wantsAudio;
+    }
+    sessionStorage.removeItem(stateKey);
+  } catch {}
+  document.addEventListener('click', event => {
+    if (!event.target.closest('a[href*="wangshuli/"]') || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    try {sessionStorage.setItem(stateKey,JSON.stringify({hold,muted:!wantsAudio && !pendingSound}))} catch {}
+  });
   const eligible = () => visible && !document.hidden && !modal.open &&
     !document.documentElement.classList.contains('reading') && !hold && !player.hidden;
   function update() {
