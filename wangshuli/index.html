@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.methodimagination.com/wangshuli/media/hero.webp">
 <link rel="stylesheet" href="folio.css"><script defer src="folio.js"></script><link rel="stylesheet" href="navigation.css">
-<script defer src="navigation.js"></script></head>
+</head>
 <body id="top"><header><a class="brand" href="../#top" aria-label="方法想象首页"><picture><img loading="eager" src="media/mark.webp" width="320" height="109" alt="方法想象"></picture></a>
 <div class="return-links"><a class="back" href="../#top">← 返回</a><a class="home" href="../#top">首页</a></div>
 <span class="by">陈天翔　/　设计手记</span><button class="toc" aria-expanded="false" aria-controls="topics">目录 <span>＋</span></button>
@@ -56,4 +56,54 @@
 </div>
 <div class="sign">Method <i>Imagination</i><sup>®</sup></div><div class="sub"><span>陈天翔　/　方法想象®</span><span>角色定位 · 命名构思 · 视觉指导 · 应用设计</span><a href="#top">回到页首　↑</a></div>
 <p>门店及产品画面含 AI 辅助场景模拟。图文细节以设计原稿为准。</p></footer>
-<dialog aria-label="图稿查看"><form method="dialog"><button autofocus>关闭　×</button></form><div></div></dialog></body></html>
+<dialog aria-label="图稿查看"><form method="dialog"><button autofocus>关闭　×</button></form><div></div></dialog>
+<!-- Make navigation available without waiting for the deferred feature script. -->
+<script>
+(() => {
+  const menu=document.querySelector('.toc');
+  const back=document.querySelector('.back');
+  const film=document.querySelector('video');
+  const root=new URL('../',location.href);
+  const ref=document.referrer && new URL(document.referrer);
+  const internal=ref && ref.origin===root.origin &&
+    ['', 'index.html', 'classic.html', 'dangshan.html'].some(path=>new URL(path,root).pathname===ref.pathname);
+  if(internal && history.length>1){
+    back.onclick=e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      history.back();
+    };
+  }
+  if(new URLSearchParams(location.search).get('preview')==='2027'){
+    document.querySelectorAll('a[href^="../#"]').forEach(link=>link.search='?preview=2027');
+  }
+  function expand(open){
+    menu.setAttribute('aria-expanded',String(open));
+    menu.querySelector('span').textContent=open?'−':'＋';
+  }
+  menu.onclick=()=>expand(menu.getAttribute('aria-expanded')!=='true');
+  document.addEventListener('click',e=>{
+    if(!menu.contains(e.target))expand(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){
+      expand(false);
+      menu.focus();
+    }
+  });
+  // Chapter links keep a single history entry so Back returns to the referring work.
+  document.querySelectorAll('a[href^="#"]').forEach(link=>link.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    const target=document.querySelector(link.hash);
+    if(!target)return;
+    e.preventDefault();
+    history.replaceState(history.state,'',link.hash);
+    target.scrollIntoView();
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+  });
+  window.addEventListener('pagehide',()=>film.pause());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)film.pause()});
+})();
+</script>
+</body></html>
